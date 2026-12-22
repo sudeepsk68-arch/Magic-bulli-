@@ -1,0 +1,28 @@
+name: Build ARM64 Engine
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'sudeep_engine.cpp'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile sudeep_engine.sh (ARM64)
+        run: |
+          CXX="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android31-clang++"
+          "$CXX" -O2 -std=c++17 -static-libstdc++ sudeep_engine.cpp -o sudeep_engine.sh
+          file sudeep_engine.sh
+          ls -lh sudeep_engine.sh
+
+      - name: Upload compiled binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: sudeep_engine-arm64
+          path: sudeep_engine.sh
